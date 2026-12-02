@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: plex
-        image: lscr.io/linuxserver/plex:1.43.5@sha256:9a1325bf0b34a50993a04be0bdcc7fab841d2a78161bd11b4db4ff8478a7ac2a
+        image: lscr.io/linuxserver/plex:1.43.5@sha256:e9a7eb6f771e25099d09a6f8fbdbcc6fe0a1366287236685f3256c2e9304d73f
         imagePullPolicy: IfNotPresent
         securityContext:
           allowPrivilegeEscalation: true
