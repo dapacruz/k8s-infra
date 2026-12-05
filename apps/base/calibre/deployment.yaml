@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: calibre
-        image: lscr.io/linuxserver/calibre:9.19.0@sha256:bbf2b494238d83b51e947e9588d03e19053cd74aaa933a7db89f96ed42cc2d43
+        image: lscr.io/linuxserver/calibre:9.20.0@sha256:23fce5825b400333d106b72b460c93a378658ba81eb7bddf958b97a45b3a6345
         imagePullPolicy: IfNotPresent
         securityContext:
           allowPrivilegeEscalation: false
