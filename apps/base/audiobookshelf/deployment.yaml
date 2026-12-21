@@ -27,6 +27,18 @@ spec:
         fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+      - name: seed-next
+        image: ghcr.io/advplyr/audiobookshelf:3.0.0@sha256:fa87af8f53744247b52ccefbfa7a99e825eb561acad2012e41fe562387db97ef
+        command: ["sh","-c","cp -a /app/client-react/.next/. /next/"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - name: next
+          mountPath: /next
       containers:
       - name: audiobookshelf
         image: ghcr.io/advplyr/audiobookshelf:3.0.0@sha256:fa87af8f53744247b52ccefbfa7a99e825eb561acad2012e41fe562387db97ef
@@ -89,4 +101,7 @@ spec:
           server: nas.cruznet.io
           path: /volume1/Media
           readOnly: false
+      - name: next
+        emptyDir:
+          sizeLimit: 1Gi
 
