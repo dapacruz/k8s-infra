@@ -49,7 +49,8 @@ k8s-infra/
 │   ├── base/        # Base application manifests
 │   ├── prod/        # Production overlays
 │   └── staging/     # Staging overlays
-└── assets/          # Platform-specific assets (Talos OS configs)
+├── assets/          # Platform-specific assets (Talos OS configs)
+└── scripts/          # Helper scripts (pfSense PF textfile collector)
 ```
 
 ## 🏗️ Architecture

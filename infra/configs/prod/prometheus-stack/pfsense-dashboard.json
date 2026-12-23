@@ -1570,6 +1570,40 @@
           "sort": "desc"
         }
       }
+    },
+    {
+      "id": 21,
+      "title": "PF blocked packets — inbound",
+      "description": "Packets blocked entering each interface, not distinct connections. igc3 = WAN, igc2 = LAN, igc2.1000 = Guest. Only these physical/VLAN interfaces are collected; no interface-group totals. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"x": 0, "y": 68, "w": 12, "h": 8},
+      "interval": "1m",
+      "fieldConfig": {"defaults": {"unit": "pps", "min": 0, "color": {"mode": "palette-classic"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}, "custom": {"drawStyle": "line", "lineInterpolation": "linear", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}}, "overrides": []},
+      "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi"}},
+      "targets": [{
+        "refId": "A", "range": true,
+        "datasource": {"type": "prometheus", "uid": "${datasource}"},
+        "expr": "rate(node_pf_blocked_packets_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\",direction=\"in\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+        "legendFormat": "{{device}} IPv{{ip_version}}"
+      }]
+    },
+    {
+      "id": 22,
+      "title": "PF blocked packets — outbound",
+      "description": "Packets blocked leaving each interface, not distinct connections. Rate handles observed counter resets; resets between collections can still lose increments. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"x": 12, "y": 68, "w": 12, "h": 8},
+      "interval": "1m",
+      "fieldConfig": {"defaults": {"unit": "pps", "min": 0, "color": {"mode": "palette-classic"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}, "custom": {"drawStyle": "line", "lineInterpolation": "linear", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}}, "overrides": []},
+      "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi"}},
+      "targets": [{
+        "refId": "A", "range": true,
+        "datasource": {"type": "prometheus", "uid": "${datasource}"},
+        "expr": "rate(node_pf_blocked_packets_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\",direction=\"out\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+        "legendFormat": "{{device}} IPv{{ip_version}}"
+      }]
     }
   ],
   "templating": {

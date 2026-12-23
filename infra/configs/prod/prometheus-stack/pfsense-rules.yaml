@@ -57,6 +57,20 @@ spec:
             summary: pfSense reports its WAN interface down
             description: The WAN interface on cruzwall has reported down for 5 minutes. Interface status is not an Internet reachability or gateway latency check.
             dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSensePFCounterCollectionFailed
+          expr: |
+            node_pf_collection_success{job="pfsense",firewall="cruzwall"} == 0
+            or (time() - node_pf_collection_last_success_unixtime_seconds{job="pfsense",firewall="cruzwall"} > 180)
+            or absent(node_pf_collection_last_success_unixtime_seconds{job="pfsense",firewall="cruzwall"})
+          for: 10m
+          labels:
+            severity: warning
+            job: pfsense
+            firewall: cruzwall
+          annotations:
+            summary: pfSense PF counter collection is failing or stale
+            description: Check the pf-textfile-collector.sh scheduled task, permissions and Node Exporter textfile directory. Missing data is not zero blocked traffic.
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
         - alert: PfSenseCollectorFailed
           expr: node_scrape_collector_success{job="pfsense",firewall="cruzwall"} == 0
           for: 10m

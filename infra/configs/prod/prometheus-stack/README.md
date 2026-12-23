@@ -44,6 +44,11 @@ Rules in `pfsense-rules.yaml`:
 - Writable ZFS filesystem below 10% available space for 15 minutes (warning).
 - Reported WAN interface down for 5 minutes (critical).
 - Exporter collector failing for 10 minutes (warning).
+- Custom PF counter collection failing/missing/stale for 10 minutes (warning).
+
+Blocked-packet panels require the firewall-side script and scheduled task in
+[`scripts/pfsense/README.md`](../../../../scripts/pfsense/README.md). Install it
+before deploying the new collection-health rule. Flux cannot install it on pfSense.
 
 Memory is displayed by FreeBSD category, without a Linux-style MemAvailable
 assumption. No memory-pressure or bandwidth-saturation alerts are enabled.
@@ -80,7 +85,7 @@ ALERTS{alertname=~"PfSense.*"}
 ```
 
 Expected: one healthy target, collector success values of 1, and no firing alerts
-under normal conditions. Confirm the five rules are loaded in Prometheus's Rules
+under normal conditions. Confirm the six rules are loaded in Prometheus's Rules
 page (object existence alone does not prove selection or successful evaluation).
 Check Alertmanager configuration/reload status and notification errors.
 
