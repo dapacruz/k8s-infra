@@ -4,3 +4,28 @@ namespace: prometheus-stack
 resources:
   - ../../base/prometheus-stack
 
+patches:
+  - target:
+      group: helm.toolkit.fluxcd.io
+      version: v2
+      kind: HelmRelease
+      name: prometheus-stack
+    patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: prometheus-stack
+        namespace: prometheus-stack
+      spec:
+        values:
+          prometheus:
+            prometheusSpec:
+              additionalScrapeConfigs:
+                - job_name: pfsense
+                  scrape_interval: 30s
+                  static_configs:
+                    - targets:
+                        - cruzwall.cruznet.io:9100
+                      labels:
+                        firewall: cruzwall
+
