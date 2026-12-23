@@ -3,5 +3,15 @@ kind: Kustomization
 namespace: prometheus-stack
 resources:
   - ../../base/prometheus-stack
+  - discord-secret.yaml
+  - pfsense-rules.yaml
+
+configMapGenerator:
+  - name: pfsense-dashboard
+    files:
+      - pfsense-dashboard.json
+    options:
+      labels:
+        grafana_dashboard: "1"
 
 

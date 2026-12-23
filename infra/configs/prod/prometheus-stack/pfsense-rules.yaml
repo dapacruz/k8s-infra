@@ -1,0 +1,68 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pfsense
+  labels:
+    release: prometheus-stack
+spec:
+  groups:
+    - name: pfsense
+      rules:
+        - alert: PfSenseExporterUnavailable
+          expr: |
+            up{job="pfsense",firewall="cruzwall"} == 0
+            or absent(up{job="pfsense",firewall="cruzwall"})
+          for: 5m
+          labels:
+            severity: critical
+            job: pfsense
+            firewall: cruzwall
+          annotations:
+            summary: pfSense metrics are unavailable
+            description: Prometheus has been unable to scrape cruzwall for 5 minutes, or the target is missing. Check the exporter, DNS, routing and firewall; this does not prove the firewall is down.
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseHighCPU
+          expr: |
+            100 * (1 - avg by (instance, job, firewall) (
+              rate(node_cpu_seconds_total{job="pfsense",firewall="cruzwall",mode="idle"}[5m])
+            )) > 90
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: pfSense CPU usage is high
+            description: 'CPU usage on {{ $labels.firewall }} has exceeded 90% for 15 minutes (currently {{ printf "%.1f" $value }}%).'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseFilesystemLowSpace
+          expr: |
+            (
+              node_filesystem_avail_bytes{job="pfsense",firewall="cruzwall",fstype="zfs"}
+              / node_filesystem_size_bytes{job="pfsense",firewall="cruzwall",fstype="zfs"}
+            ) < 0.10
+            and node_filesystem_size_bytes{job="pfsense",firewall="cruzwall",fstype="zfs"} > 0
+            and node_filesystem_readonly{job="pfsense",firewall="cruzwall",fstype="zfs"} == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: pfSense filesystem has less than 10% available space
+            description: '{{ $labels.mountpoint }} on {{ $labels.firewall }} has been low on available space for 15 minutes. ZFS datasets can share pool space; inspect the pool and dataset quotas rather than summing filesystem sizes.'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseWANInterfaceDown
+          expr: node_pfsense_interface_up{job="pfsense",firewall="cruzwall",name="wan"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: pfSense reports its WAN interface down
+            description: The WAN interface on cruzwall has reported down for 5 minutes. Interface status is not an Internet reachability or gateway latency check.
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseCollectorFailed
+          expr: node_scrape_collector_success{job="pfsense",firewall="cruzwall"} == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: A pfSense exporter collector is failing
+            description: 'Collector {{ $labels.collector }} has failed for 10 minutes; some dashboard data may be missing.'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall

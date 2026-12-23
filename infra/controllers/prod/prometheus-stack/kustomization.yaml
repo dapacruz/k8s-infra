@@ -18,6 +18,34 @@ patches:
         namespace: prometheus-stack
       spec:
         values:
+          grafana:
+            sidecar:
+              dashboards:
+                enabled: true
+                label: grafana_dashboard
+                labelValue: "1"
+          alertmanager:
+            alertmanagerSpec:
+              secrets:
+                - pfsense-discord
+            config:
+              route:
+                routes:
+                  - receiver: 'null'
+                    matchers:
+                      - 'alertname="Watchdog"'
+                  - receiver: pfsense-discord
+                    matchers:
+                      - 'job="pfsense"'
+                      - 'alertname=~"PfSense.*"'
+                    group_by: [alertname, firewall, instance]
+                    repeat_interval: 4h
+              receivers:
+                - name: 'null'
+                - name: pfsense-discord
+                  discord_configs:
+                    - webhook_url_file: /etc/alertmanager/secrets/pfsense-discord/webhook-url
+                      send_resolved: true
           prometheus:
             prometheusSpec:
               additionalScrapeConfigs:
