@@ -21,6 +21,19 @@
   },
   "panels": [
     {
+      "id": 100,
+      "type": "row",
+      "title": "Overview",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
       "id": 1,
       "title": "Exporter reachable",
       "type": "stat",
@@ -31,8 +44,8 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
-        "w": 6,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "fieldConfig": {
@@ -105,9 +118,9 @@
         "uid": "${datasource}"
       },
       "gridPos": {
-        "x": 6,
-        "y": 0,
-        "w": 6,
+        "x": 3,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "fieldConfig": {
@@ -165,9 +178,9 @@
         "uid": "${datasource}"
       },
       "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 6,
+        "x": 6,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "fieldConfig": {
@@ -226,9 +239,9 @@
         "uid": "${datasource}"
       },
       "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
+        "x": 9,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "fieldConfig": {
@@ -292,6 +305,294 @@
       }
     },
     {
+      "id": 33,
+      "title": "Gateway RTT",
+      "type": "stat",
+      "description": "dpinger average RTT per gateway. Orange > 100 ms, red > 150 ms (alert threshold).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.1
+              },
+              {
+                "color": "red",
+                "value": 0.15
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_pf_gateway_rtt_seconds{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_gateway_collection_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{gateway}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 34,
+      "title": "Gateway loss",
+      "type": "stat",
+      "description": "dpinger average packet loss per gateway. Red > 10% (alert threshold).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.01
+              },
+              {
+                "color": "red",
+                "value": 0.1
+              }
+            ]
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_pf_gateway_loss_ratio{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_gateway_collection_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{gateway}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 35,
+      "title": "PF state table",
+      "type": "stat",
+      "description": "Current states / states hard limit. Orange 80% (warning alert), red 95% (critical).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 0.95
+              }
+            ]
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_pf_state_entries{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} / on (instance, job, firewall) node_pf_limit{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",limit=\"states\"} and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "states",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 36,
+      "title": "mbuf clusters",
+      "type": "stat",
+      "description": "mbuf clusters in use / kern.ipc.nmbclusters. Orange 80% (alert threshold).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 21,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 0.95
+              }
+            ]
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_mbuf_clusters{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",state=\"current\"} / on (instance, job, firewall) node_mbuf_clusters_max{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "mbuf",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": false,
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 101,
+      "type": "row",
+      "title": "WAN & gateway",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
       "id": 5,
       "title": "WAN traffic \u2014 igc3 / Untrust",
       "type": "timeseries",
@@ -302,7 +603,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 6,
         "w": 12,
         "h": 8
       },
@@ -383,7 +684,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 6,
         "w": 12,
         "h": 8
       },
@@ -455,6 +756,1326 @@
       }
     },
     {
+      "id": 25,
+      "title": "Gateway latency (dpinger)",
+      "description": "Average RTT and standard deviation reported by each pfSense dpinger gateway monitor (already a moving average over its time period). Not shown while a monitor is starting or unreadable. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "node_pf_gateway_rtt_seconds{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_gateway_collection_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{gateway}} RTT ({{monitor}})"
+        },
+        {
+          "refId": "B",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "node_pf_gateway_rtt_stddev_seconds{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_gateway_collection_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{gateway}} stddev"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Gateway packet loss (dpinger)",
+      "description": "Average packet loss to each gateway monitor IP. 100% means the monitor IP is unreachable. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.1
+              },
+              {
+                "color": "red",
+                "value": 0.5
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "node_pf_gateway_loss_ratio{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_gateway_collection_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{gateway}} ({{monitor}})"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "title": "Gateway monitor status",
+      "description": "1 = dpinger socket returned a usable sample, 0 = unreadable, mismatched or still starting. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "node_pf_gateway_monitor_ready{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_gateway_collection_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{gateway}} ({{monitor}})"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Configured interface status",
+      "type": "timeseries",
+      "description": "lan = LAN; opt1 = Guest; wan = Untrust. 1 = up, 0 = down.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "max": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_pfsense_interface_up{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"}",
+          "legendFormat": "{{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 102,
+      "type": "row",
+      "title": "Firewall (PF)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 21,
+      "title": "PF blocked packets \u2014 inbound",
+      "description": "Packets blocked entering each interface, not distinct connections. igc3 = WAN, igc2 = LAN, igc2.1000 = Guest. Only these physical/VLAN interfaces are collected; no interface-group totals. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "rate(node_pf_blocked_packets_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\",direction=\"in\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{device}} IPv{{ip_version}}"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "PF blocked packets \u2014 outbound",
+      "description": "Packets blocked leaving each interface, not distinct connections. Rate handles observed counter resets; resets between collections can still lose increments. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 31,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "rate(node_pf_blocked_packets_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\",direction=\"out\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{device}} IPv{{ip_version}}"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "PF blocked bytes \u2014 inbound",
+      "description": "Bytes blocked entering each interface. igc3 = WAN, igc2 = LAN, igc2.1000 = Guest. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "rate(node_pf_blocked_bytes_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\",direction=\"in\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{device}} IPv{{ip_version}}"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "PF blocked bytes \u2014 outbound",
+      "description": "Bytes blocked leaving each interface. igc3 = WAN, igc2 = LAN, igc2.1000 = Guest. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 39,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "rate(node_pf_blocked_bytes_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\",direction=\"out\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{device}} IPv{{ip_version}}"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "PF state table utilization",
+      "description": "Current PF states as a fraction of the states hard limit (pfctl -sm). At the limit new connections are dropped and counted as \"memory\". Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 0.95
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "node_pf_state_entries{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} / on (instance, job, firewall) node_pf_limit{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",limit=\"states\"} and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "utilization"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "PF state inserts / removals",
+      "description": "States created and removed per second. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 47,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "rate(node_pf_state_inserts_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "inserts"
+        },
+        {
+          "refId": "B",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "rate(node_pf_state_removals_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "removals"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "PF drop/anomaly counters",
+      "description": "Packets per second per pfctl -si Counters reason, excluding \"match\" (rule matches). state-mismatch is normally low background noise; memory, state-limit and src-limit indicate exhausted limits. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 55,
+        "w": 24,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "rate(node_pf_counters_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",counter!=\"match\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{counter}}"
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "type": "row",
+      "title": "Interfaces",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 15,
+      "title": "Selected interfaces \u2014 received",
+      "type": "timeseries",
+      "description": "igc2 = LAN; igc2.1000 = Guest; igc3 = WAN/Untrust. Parent interfaces and VLAN counters can overlap; do not sum them.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_receive_bytes_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval]) * 8",
+          "legendFormat": "{{device}} RX",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "Selected interfaces \u2014 transmitted",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_transmit_bytes_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval]) * 8",
+          "legendFormat": "{{device}} TX",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "title": "Selected interfaces \u2014 errors",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 72,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_receive_errs_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval])",
+          "legendFormat": "{{device}} receive",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_network_transmit_errs_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval])",
+          "legendFormat": "{{device}} transmit",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "title": "Selected interfaces \u2014 drops",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 72,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_receive_drop_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval])",
+          "legendFormat": "{{device}} receive",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_network_transmit_drop_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval])",
+          "legendFormat": "{{device}} transmit",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 104,
+      "type": "row",
+      "title": "Network buffers (mbufs)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 30,
+      "title": "mbuf cluster utilization",
+      "description": "mbuf clusters in use (current, excluding cache) as a fraction of the limit kern.ipc.nmbclusters (netstat -m). Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 81,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 0.95
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "node_mbuf_clusters{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",state=\"current\"} / on (instance, job, firewall) node_mbuf_clusters_max{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "in use"
+        },
+        {
+          "refId": "B",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "node_mbuf_clusters{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",state=\"total\"} / on (instance, job, firewall) node_mbuf_clusters_max{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "allocated (incl. cache)"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "title": "mbuf requests denied",
+      "description": "Denied mbuf/cluster allocations per second (netstat -m). Any non-zero value means the kernel ran out of network buffers and packets were dropped. Hidden when collection is stale for over 3 minutes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 81,
+        "w": 12,
+        "h": 8
+      },
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "rate(node_mbuf_requests_denied_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
+          "legendFormat": "{{type}}"
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "type": "row",
+      "title": "System",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 89,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
       "id": 7,
       "title": "CPU by mode",
       "type": "timeseries",
@@ -465,7 +2086,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 90,
         "w": 12,
         "h": 8
       },
@@ -536,7 +2157,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 12,
+        "y": 90,
         "w": 12,
         "h": 8
       },
@@ -628,7 +2249,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 98,
         "w": 12,
         "h": 8
       },
@@ -753,7 +2374,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 98,
         "w": 12,
         "h": 8
       },
@@ -824,6 +2445,19 @@
       }
     },
     {
+      "id": 106,
+      "type": "row",
+      "title": "Storage (ZFS)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 106,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
       "id": 11,
       "title": "ZFS ARC size",
       "type": "timeseries",
@@ -834,7 +2468,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 107,
         "w": 12,
         "h": 8
       },
@@ -926,7 +2560,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 28,
+        "y": 107,
         "w": 12,
         "h": 8
       },
@@ -997,7 +2631,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 115,
         "w": 12,
         "h": 8
       },
@@ -1067,7 +2701,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 36,
+        "y": 115,
         "w": 12,
         "h": 8
       },
@@ -1128,377 +2762,17 @@
       }
     },
     {
-      "id": 15,
-      "title": "Selected interfaces \u2014 received",
-      "type": "timeseries",
-      "description": "igc2 = LAN; igc2.1000 = Guest; igc3 = WAN/Untrust. Parent interfaces and VLAN counters can overlap; do not sum them.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
+      "id": 107,
+      "type": "row",
+      "title": "Exporter health",
+      "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 44,
-        "w": 12,
-        "h": 8
+        "y": 123,
+        "w": 24,
+        "h": 1
       },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bps",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate(node_network_receive_bytes_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval]) * 8",
-          "legendFormat": "{{device}} RX",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "range": true,
-          "instant": false
-        }
-      ],
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 16,
-      "title": "Selected interfaces \u2014 transmitted",
-      "type": "timeseries",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 44,
-        "w": 12,
-        "h": 8
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bps",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate(node_network_transmit_bytes_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval]) * 8",
-          "legendFormat": "{{device}} TX",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "range": true,
-          "instant": false
-        }
-      ],
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 17,
-      "title": "Selected interfaces \u2014 errors",
-      "type": "timeseries",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 52,
-        "w": 12,
-        "h": 8
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate(node_network_receive_errs_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval])",
-          "legendFormat": "{{device}} receive",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "range": true,
-          "instant": false
-        },
-        {
-          "refId": "B",
-          "expr": "rate(node_network_transmit_errs_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval])",
-          "legendFormat": "{{device}} transmit",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "range": true,
-          "instant": false
-        }
-      ],
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 18,
-      "title": "Selected interfaces \u2014 drops",
-      "type": "timeseries",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 52,
-        "w": 12,
-        "h": 8
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate(node_network_receive_drop_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval])",
-          "legendFormat": "{{device}} receive",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "range": true,
-          "instant": false
-        },
-        {
-          "refId": "B",
-          "expr": "rate(node_network_transmit_drop_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\"}[$__rate_interval])",
-          "legendFormat": "{{device}} transmit",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "range": true,
-          "instant": false
-        }
-      ],
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 19,
-      "title": "Configured interface status",
-      "type": "timeseries",
-      "description": "lan = LAN; opt1 = Guest; wan = Untrust. 1 = up, 0 = down.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 60,
-        "w": 12,
-        "h": 8
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "max": 1,
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "node_pfsense_interface_up{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"}",
-          "legendFormat": "{{name}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "range": true,
-          "instant": false
-        }
-      ],
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
+      "panels": []
     },
     {
       "id": 20,
@@ -1510,9 +2784,9 @@
         "uid": "${datasource}"
       },
       "gridPos": {
-        "x": 12,
-        "y": 60,
-        "w": 12,
+        "x": 0,
+        "y": 124,
+        "w": 24,
         "h": 8
       },
       "fieldConfig": {
@@ -1570,901 +2844,6 @@
           "sort": "desc"
         }
       }
-    },
-    {
-      "id": 21,
-      "title": "PF blocked packets \u2014 inbound",
-      "description": "Packets blocked entering each interface, not distinct connections. igc3 = WAN, igc2 = LAN, igc2.1000 = Guest. Only these physical/VLAN interfaces are collected; no interface-group totals. Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 68,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "pps",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "rate(node_pf_blocked_packets_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\",direction=\"in\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "{{device}} IPv{{ip_version}}"
-        }
-      ]
-    },
-    {
-      "id": 22,
-      "title": "PF blocked packets \u2014 outbound",
-      "description": "Packets blocked leaving each interface, not distinct connections. Rate handles observed counter resets; resets between collections can still lose increments. Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 68,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "pps",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "rate(node_pf_blocked_packets_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\",direction=\"out\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "{{device}} IPv{{ip_version}}"
-        }
-      ]
-    },
-    {
-      "id": 23,
-      "title": "PF blocked bytes \u2014 inbound",
-      "description": "Bytes blocked entering each interface. igc3 = WAN, igc2 = LAN, igc2.1000 = Guest. Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 76,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "rate(node_pf_blocked_bytes_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\",direction=\"in\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "{{device}} IPv{{ip_version}}"
-        }
-      ]
-    },
-    {
-      "id": 24,
-      "title": "PF blocked bytes \u2014 outbound",
-      "description": "Bytes blocked leaving each interface. igc3 = WAN, igc2 = LAN, igc2.1000 = Guest. Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 76,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "rate(node_pf_blocked_bytes_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",device=~\"$interface\",direction=\"out\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "{{device}} IPv{{ip_version}}"
-        }
-      ]
-    },
-    {
-      "id": 25,
-      "title": "Gateway latency (dpinger)",
-      "description": "Average RTT and standard deviation reported by each pfSense dpinger gateway monitor (already a moving average over its time period). Not shown while a monitor is starting or unreadable. Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 84,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "node_pf_gateway_rtt_seconds{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_gateway_collection_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "{{gateway}} RTT ({{monitor}})"
-        },
-        {
-          "refId": "B",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "node_pf_gateway_rtt_stddev_seconds{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_gateway_collection_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "{{gateway}} stddev"
-        }
-      ]
-    },
-    {
-      "id": 26,
-      "title": "Gateway packet loss (dpinger)",
-      "description": "Average packet loss to each gateway monitor IP. 100% means the monitor IP is unreachable. Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 84,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 0.1
-              },
-              {
-                "color": "red",
-                "value": 0.5
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "thresholdsStyle": {
-              "mode": "line"
-            }
-          },
-          "max": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "node_pf_gateway_loss_ratio{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_gateway_collection_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "{{gateway}} ({{monitor}})"
-        }
-      ]
-    },
-    {
-      "id": 27,
-      "title": "PF state table utilization",
-      "description": "Current PF states as a fraction of the states hard limit (pfctl -sm). At the limit new connections are dropped and counted as \"memory\". Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 92,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 0.8
-              },
-              {
-                "color": "red",
-                "value": 0.95
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "thresholdsStyle": {
-              "mode": "line"
-            }
-          },
-          "max": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "node_pf_state_entries{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} / on (instance, job, firewall) node_pf_limit{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",limit=\"states\"} and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "utilization"
-        }
-      ]
-    },
-    {
-      "id": 28,
-      "title": "PF state inserts / removals",
-      "description": "States created and removed per second. Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 92,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "rate(node_pf_state_inserts_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "inserts"
-        },
-        {
-          "refId": "B",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "rate(node_pf_state_removals_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "removals"
-        }
-      ]
-    },
-    {
-      "id": 29,
-      "title": "PF drop/anomaly counters",
-      "description": "Packets per second per pfctl -si Counters reason, excluding \"match\" (rule matches). state-mismatch is normally low background noise; memory, state-limit and src-limit indicate exhausted limits. Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 100,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "pps",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "rate(node_pf_counters_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",counter!=\"match\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "{{counter}}"
-        }
-      ]
-    },
-    {
-      "id": 30,
-      "title": "mbuf cluster utilization",
-      "description": "mbuf clusters in use (current, excluding cache) as a fraction of the limit kern.ipc.nmbclusters (netstat -m). Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 100,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 0.8
-              },
-              {
-                "color": "red",
-                "value": 0.95
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "thresholdsStyle": {
-              "mode": "line"
-            }
-          },
-          "max": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "node_mbuf_clusters{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",state=\"current\"} / on (instance, job, firewall) node_mbuf_clusters_max{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "in use"
-        },
-        {
-          "refId": "B",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "node_mbuf_clusters{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\",state=\"total\"} / on (instance, job, firewall) node_mbuf_clusters_max{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "allocated (incl. cache)"
-        }
-      ]
-    },
-    {
-      "id": 31,
-      "title": "mbuf requests denied",
-      "description": "Denied mbuf/cluster allocations per second (netstat -m). Any non-zero value means the kernel ran out of network buffers and packets were dropped. Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 108,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "rate(node_mbuf_requests_denied_total{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"}[$__rate_interval]) and on (instance, job, firewall) (time() - node_pf_collection_last_success_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "{{type}}"
-        }
-      ]
-    },
-    {
-      "id": 32,
-      "title": "Gateway monitor status",
-      "description": "1 = dpinger socket returned a usable sample, 0 = unreadable, mismatched or still starting. Hidden when collection is stale for over 3 minutes.",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 108,
-        "w": 12,
-        "h": 8
-      },
-      "interval": "1m",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false
-          },
-          "max": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "node_pf_gateway_monitor_ready{job=\"pfsense\",firewall=\"cruzwall\",instance=~\"$instance\"} and on (instance, job, firewall) (time() - node_pf_gateway_collection_unixtime_seconds{job=\"pfsense\",firewall=\"cruzwall\"} < 180)",
-          "legendFormat": "{{gateway}} ({{monitor}})"
-        }
-      ]
     }
   ],
   "templating": {
