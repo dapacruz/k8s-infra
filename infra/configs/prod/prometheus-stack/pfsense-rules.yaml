@@ -72,7 +72,9 @@ spec:
             description: Check the pf-textfile-collector.sh scheduled task, permissions and Node Exporter textfile directory. Missing data is not zero blocked traffic.
             dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
         - alert: PfSenseCollectorFailed
-          expr: node_scrape_collector_success{job="pfsense",firewall="cruzwall"} == 0
+          # os is excluded: pfSense never generates /var/run/os-release, so
+          # /etc/os-release is a dangling symlink and the collector always fails.
+          expr: node_scrape_collector_success{job="pfsense",firewall="cruzwall",collector!="os"} == 0
           for: 10m
           labels:
             severity: warning

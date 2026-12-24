@@ -43,7 +43,8 @@ Rules in `pfsense-rules.yaml`:
 - CPU busy above 90% for 15 minutes (warning).
 - Writable ZFS filesystem below 10% available space for 15 minutes (warning).
 - Reported WAN interface down for 5 minutes (critical).
-- Exporter collector failing for 10 minutes (warning).
+- Exporter collector failing for 10 minutes (warning). The `os` collector is
+  excluded: it always fails on pfSense (no `/var/run/os-release`).
 - Custom PF counter collection failing/missing/stale for 10 minutes (warning).
 - PF state table above 80% of hard limit for 10 minutes (warning), above 95% for
   2 minutes (critical); any PF `memory` drops in 10 minutes (warning).
