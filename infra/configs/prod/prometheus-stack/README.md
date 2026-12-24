@@ -45,15 +45,21 @@ Rules in `pfsense-rules.yaml`:
 - Reported WAN interface down for 5 minutes (critical).
 - Exporter collector failing for 10 minutes (warning).
 - Custom PF counter collection failing/missing/stale for 10 minutes (warning).
+- PF state table above 80% of hard limit for 10 minutes (warning), above 95% for
+  2 minutes (critical); any PF `memory` drops in 10 minutes (warning).
+- mbuf clusters above 80% of limit for 10 minutes; any denied mbuf requests (warning).
+- Gateway (dpinger) 100% loss for 3 minutes (critical); loss above 10% for 10
+  minutes or RTT above 150 ms for 15 minutes (warning); gateway monitoring
+  unavailable/stale for 10 minutes (warning).
 
-Blocked-packet panels require the firewall-side script and scheduled task in
+Blocked-packet, state-table, mbuf and gateway panels require the firewall-side script and scheduled task in
 [`scripts/pfsense/README.md`](../../../../scripts/pfsense/README.md). Install it
 before deploying the new collection-health rule. Flux cannot install it on pfSense.
 
 Memory is displayed by FreeBSD category, without a Linux-style MemAvailable
 assumption. No memory-pressure or bandwidth-saturation alerts are enabled.
-Interface status is not a gateway latency, packet-loss, or Internet reachability
-probe. An external monitor is needed for reliable outage notification when the
+Interface status is not a reachability probe; gateway latency/loss comes from
+pfSense's own dpinger monitors, which run on the firewall itself. An external monitor is needed for reliable outage notification when the
 firewall/WAN failure itself prevents Alertmanager from reaching Discord.
 
 ## Dashboard assumptions

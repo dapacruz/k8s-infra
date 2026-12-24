@@ -80,3 +80,98 @@ spec:
             summary: A pfSense exporter collector is failing
             description: 'Collector {{ $labels.collector }} has failed for 10 minutes; some dashboard data may be missing.'
             dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseStateTableHigh
+          expr: |
+            node_pf_state_entries{job="pfsense",firewall="cruzwall"}
+            / on (instance, job, firewall) node_pf_limit{job="pfsense",firewall="cruzwall",limit="states"} > 0.80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: pfSense PF state table is above 80% of its limit
+            description: 'State table on {{ $labels.firewall }} is at {{ $value | humanizePercentage }} of the hard limit. Check for a connection flood or raise Firewall Maximum States (System > Advanced > Firewall & NAT).'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseStateTableExhausted
+          expr: |
+            node_pf_state_entries{job="pfsense",firewall="cruzwall"}
+            / on (instance, job, firewall) node_pf_limit{job="pfsense",firewall="cruzwall",limit="states"} > 0.95
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: pfSense PF state table is nearly exhausted
+            description: 'State table on {{ $labels.firewall }} is at {{ $value | humanizePercentage }} of the hard limit; new connections will be dropped at 100%.'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSensePFMemoryDrops
+          expr: increase(node_pf_counters_total{job="pfsense",firewall="cruzwall",counter="memory"}[10m]) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: pfSense PF dropped packets for lack of memory
+            description: 'PF counted {{ $value | printf "%.0f" }} "memory" drops in 10 minutes on {{ $labels.firewall }}, usually because the state or other PF limit was reached (pfctl -si, pfctl -sm).'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseMbufClustersHigh
+          expr: |
+            node_mbuf_clusters{job="pfsense",firewall="cruzwall",state="current"}
+            / on (instance, job, firewall) node_mbuf_clusters_max{job="pfsense",firewall="cruzwall"} > 0.80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: pfSense mbuf cluster usage is above 80%
+            description: 'mbuf clusters on {{ $labels.firewall }} are at {{ $value | humanizePercentage }} of kern.ipc.nmbclusters. Exhaustion drops packets; check netstat -m.'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseMbufRequestsDenied
+          expr: increase(node_mbuf_requests_denied_total{job="pfsense",firewall="cruzwall"}[10m]) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: pfSense denied network buffer (mbuf) allocations
+            description: '{{ $labels.type }} allocation requests were denied on {{ $labels.firewall }} in the last 10 minutes; packets were likely dropped. Check netstat -m.'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseGatewayDown
+          expr: node_pf_gateway_loss_ratio{job="pfsense",firewall="cruzwall"} >= 1
+          for: 3m
+          labels:
+            severity: critical
+          annotations:
+            summary: 'pfSense gateway {{ $labels.gateway }} has 100% packet loss'
+            description: 'dpinger on {{ $labels.firewall }} reports 100% loss to monitor IP {{ $labels.monitor }} via {{ $labels.gateway }} for 3 minutes.'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseGatewayPacketLoss
+          expr: |
+            node_pf_gateway_loss_ratio{job="pfsense",firewall="cruzwall"} > 0.10
+            and node_pf_gateway_loss_ratio{job="pfsense",firewall="cruzwall"} < 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'pfSense gateway {{ $labels.gateway }} packet loss is above 10%'
+            description: 'dpinger reports {{ $value | humanizePercentage }} loss to {{ $labels.monitor }} via {{ $labels.gateway }} for 10 minutes.'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseGatewayHighLatency
+          expr: node_pf_gateway_rtt_seconds{job="pfsense",firewall="cruzwall"} > 0.150
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'pfSense gateway {{ $labels.gateway }} latency is above 150 ms'
+            description: 'dpinger reports {{ $value | humanizeDuration }} average RTT to {{ $labels.monitor }} via {{ $labels.gateway }} for 15 minutes.'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
+        - alert: PfSenseGatewayMonitorUnavailable
+          expr: |
+            node_pf_gateway_monitor_ready{job="pfsense",firewall="cruzwall"} == 0
+            or node_pf_gateway_monitors_found{job="pfsense",firewall="cruzwall"} == 0
+            or (time() - node_pf_gateway_collection_unixtime_seconds{job="pfsense",firewall="cruzwall"} > 180)
+            or absent(node_pf_gateway_collection_unixtime_seconds{job="pfsense",firewall="cruzwall"})
+          for: 10m
+          labels:
+            severity: warning
+            job: pfsense
+            firewall: cruzwall
+          annotations:
+            summary: pfSense gateway latency/loss monitoring is unavailable
+            description: 'No usable dpinger sample{{ with $labels.gateway }} for gateway {{ . }}{{ end }}, no dpinger sockets, or the collector is stale. Check Status > Gateways, the dpinger service, /var/run/dpinger_*.sock and the pf-textfile-collector.sh task. Missing data is not a healthy gateway.'
+            dashboard_url: https://grafana.cruznet.io/d/pfsense-cruzwall
