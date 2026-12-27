@@ -41,22 +41,23 @@ spec:
           limits:
             memory: "4Gi"
             cpu: "1500m"
-        livenessProbe:
-          httpGet:
-            path: /
+        startupProbe:
+          tcpSocket:
             port: 8080
-          initialDelaySeconds: 30
+          periodSeconds: 5
+          failureThreshold: 30
+        readinessProbe:
+          tcpSocket:
+            port: 8080
           periodSeconds: 10
           timeoutSeconds: 5
-          failureThreshold: 3
-        readinessProbe:
-          httpGet:
-            path: /
+          failureThreshold: 6
+        livenessProbe:
+          tcpSocket:
             port: 8080
-          initialDelaySeconds: 5
-          periodSeconds: 5
-          timeoutSeconds: 3
-          failureThreshold: 3
+          periodSeconds: 20
+          timeoutSeconds: 10
+          failureThreshold: 6
         ports:
         - name: http
           containerPort: 8080
@@ -65,16 +66,18 @@ spec:
         - name: TZ
           value: "America/Los_Angeles"
         volumeMounts:
+        - name: incomplete
+          mountPath: /incomplete-downloads
         - name: config
           mountPath: /config
           subPath: config
         - name: data
           mountPath: /downloads
           subPath: downloads
-        - name: data
-          mountPath: /watch
-          subPath: downloads/watch
       volumes:
+      - name: incomplete
+        emptyDir:
+          sizeLimit: 200Gi
       - name: config
         persistentVolumeClaim:
           claimName: sabnzbd-config-claim
