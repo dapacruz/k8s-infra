@@ -70,7 +70,6 @@ rules:
       - kustomize.toolkit.fluxcd.io
       - helm.toolkit.fluxcd.io
       - notification.toolkit.fluxcd.io
-      - image.toolkit.fluxcd.io
     resources:
       - "*"
     verbs:
