@@ -1,4 +1,4 @@
-# Read-only. Never add: secrets, pods/exec|attach|portforward, nodes/proxy,
+# Read-only. Never add: secrets, configmaps, pods/exec|attach|portforward, nodes/proxy,
 # serviceaccounts/token, impersonate/bind/escalate, or any write verb.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -15,7 +15,6 @@ rules:
       - services
       - endpoints
       - events
-      - configmaps
       - persistentvolumeclaims
       - resourcequotas
     verbs:
