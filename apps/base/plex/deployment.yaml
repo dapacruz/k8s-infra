@@ -100,8 +100,6 @@ spec:
           value: "172.31.1.0/24"
         - name: VERSION
           value: "docker"
-        - name: PLEX_CLAIM
-          value: "claim-WFo4N1H3UPtVhCCvqc_2"
         volumeMounts:
         - name: config
           mountPath: /config
