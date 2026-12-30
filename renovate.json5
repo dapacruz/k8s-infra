@@ -33,6 +33,7 @@
   platformAutomerge: false,
   automerge: true,
   assignAutomerge: true,
+  minimumReleaseAge: '3 days',
   automergeSchedule: [
     '* 1-5 * * *',
   ],
@@ -80,6 +81,7 @@
         '/vault/',
       ],
       separateMultipleMinor: true,
+      minimumReleaseAge: '7 days',
       automerge: false,
       labels: [
         'automerge-disabled',
@@ -89,6 +91,7 @@
       matchUpdateTypes: [
         'major',
       ],
+      minimumReleaseAge: '14 days',
       automerge: false,
       labels: [
         'automerge-disabled',
