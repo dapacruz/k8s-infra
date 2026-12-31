@@ -6,3 +6,4 @@ resources:
   - service-account.yaml
   - secret.yaml
   - cluster-role.yaml
+  - agent-zero.yaml

@@ -1,0 +1,34 @@
+# Identity for Agent Zero, separate from agent-sa so each can be revoked alone.
+# Read access comes from agent-observer (cluster-role.yaml). Restart access comes from
+# the RoleBindings in apps/prod/agent-zero.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-zero-sa
+  namespace: ai-agents
+---
+# Not SOPS-encrypted on purpose: contains no data. The token controller fills in
+# the token in-cluster.
+# To revoke or rotate, delete the agent-zero-sa ServiceAccount, not just this Secret.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: agent-zero-sa-token
+  namespace: ai-agents
+  annotations:
+    kubernetes.io/service-account.name: agent-zero-sa
+type: kubernetes.io/service-account-token
+---
+# Restarts an app by deleting its pod. Bind per namespace with a RoleBinding, never a
+# ClusterRoleBinding. Don't add patch/update on workloads: RBAC can't limit those to restarts.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: agent-pod-restarter
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - delete

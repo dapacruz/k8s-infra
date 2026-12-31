@@ -89,3 +89,6 @@ subjects:
   - kind: ServiceAccount
     name: agent-sa
     namespace: ai-agents
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents

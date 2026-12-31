@@ -1,0 +1,5 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Don't set namespace here: it would override each RoleBinding's own namespace.
+resources:
+  - role-bindings.yaml
