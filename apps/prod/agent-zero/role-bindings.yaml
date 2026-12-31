@@ -1,0 +1,210 @@
+# Lets Agent Zero restart apps by deleting their pods. One RoleBinding per app namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: audiobookshelf
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: calibre
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: homepage
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: it-tools
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: linkding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: plex
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: prowlarr
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: radarr
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: rustdesk
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: sabnzbd
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: seerr
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: sonarr
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: tautulli
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: unifi
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-pod-restarter
+  namespace: uptime-kuma
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agent-pod-restarter
+subjects:
+  - kind: ServiceAccount
+    name: agent-zero-sa
+    namespace: ai-agents

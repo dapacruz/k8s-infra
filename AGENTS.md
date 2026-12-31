@@ -1,6 +1,7 @@
 # Agent guide
 
 Flux deploys `main` to prod. Make every cluster change through a PR; agent cluster access is read-only.
+Exception: Agent Zero (`agent-zero-sa`) may delete app pods to restart them, only when the user asks.
 
 ## Cluster access
 
