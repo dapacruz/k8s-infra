@@ -1,0 +1,10 @@
+# Operator-applied Talos patch; not a Kubernetes resource. Control-plane nodes only.
+# Lets Prometheus scrape kube-scheduler (10259) and kube-controller-manager (10257)
+# on the node IPs. Both keep HTTPS, and /metrics still requires an authorized token.
+cluster:
+  controllerManager:
+    extraArgs:
+      bind-address: 0.0.0.0
+  scheduler:
+    extraArgs:
+      bind-address: 0.0.0.0

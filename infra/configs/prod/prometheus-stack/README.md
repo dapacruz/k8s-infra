@@ -111,3 +111,28 @@ these or the live delivery test.
 ## Other production monitoring
 
 [etcd metrics: prerequisites, rollout and rollback](etcd-metrics/README.md)
+
+### kube-scheduler and kube-controller-manager metrics
+
+Talos binds both to `127.0.0.1`, so Prometheus can't reach them on the node IPs.
+`assets/talos/control-plane-metrics/machine_config_patch.yaml` opens them to the
+node network. It is **not applied by Flux**. Do one control-plane node at a time:
+
+```sh
+NODE=172.31.1.51
+PATCH=assets/talos/control-plane-metrics/machine_config_patch.yaml
+talosctl -n "$NODE" patch machineconfig --patch-file "$PATCH" --dry-run
+talosctl -n "$NODE" patch machineconfig --patch-file "$PATCH"
+```
+
+No reboot is needed: Talos restarts the two static pods on that node. Before the
+next node, check that both pods are Ready and run with `--bind-address=0.0.0.0`.
+
+The patch uses the `.cluster` fields that Talos 1.14 deprecates. If the dry-run
+reports that the config is already set, the node uses `KubeSchedulerConfig` and
+`KubeControllerManagerConfig` documents: set `extraArgs` there instead.
+
+When done, `up{job=~"kube-scheduler|kube-controller-manager"}` shows six targets
+at `1`. To roll back, remove both `bind-address` arguments the same way.
+
+kube-proxy monitoring is disabled because Cilium replaces kube-proxy.
