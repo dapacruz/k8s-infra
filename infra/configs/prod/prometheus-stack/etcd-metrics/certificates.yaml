@@ -1,0 +1,61 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: etcd-metrics-ca
+spec:
+  isCA: true
+  commonName: etcd-metrics-ca
+  secretName: etcd-metrics-ca
+  duration: 43800h # 5 years
+  renewBefore: 2160h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Never # Keep the trust key stable on routine CA renewal.
+  usages:
+    - cert sign
+    - crl sign
+  issuerRef:
+    kind: Issuer
+    name: etcd-metrics-bootstrap
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: etcd-metrics-server-tls
+spec:
+  secretName: etcd-metrics-server-tls
+  dnsNames:
+    - etcd-metrics.internal
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - digital signature
+    - server auth
+  issuerRef:
+    kind: Issuer
+    name: etcd-metrics-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: etcd-metrics-client-tls
+spec:
+  secretName: etcd-metrics-client-tls
+  commonName: prometheus-etcd-metrics
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - digital signature
+    - client auth
+  issuerRef:
+    kind: Issuer
+    name: etcd-metrics-ca

@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: etcd-metrics-proxy
+  annotations:
+    secret.reloader.stakater.com/reload: etcd-metrics-server-tls
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: etcd-metrics-proxy
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: etcd-metrics-proxy
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      automountServiceAccountToken: false
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: docker.io/library/nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              : "${NODE_IP:?missing node IP}"
+              case "$NODE_IP" in
+                *:*) LISTEN_ADDR="[$NODE_IP]" ;;
+                *)   LISTEN_ADDR="$NODE_IP" ;;
+              esac
+              export LISTEN_ADDR
+              envsubst '${LISTEN_ADDR}' < /etc/nginx/template/nginx.conf.template > /tmp/nginx.conf
+              exec nginx -e stderr -c /tmp/nginx.conf -g 'daemon off;'
+          env:
+            - name: NODE_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+          ports:
+            - name: https-metrics
+              containerPort: 12381
+              protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: https-metrics
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/template
+              readOnly: true
+            - name: tls
+              mountPath: /etc/nginx/tls
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: etcd-metrics-nginx
+        - name: tls
+          secret:
+            secretName: etcd-metrics-server-tls
+            defaultMode: 0440
+        - name: tmp
+          emptyDir:
+            sizeLimit: 8Mi

@@ -46,6 +46,30 @@ patches:
                   discord_configs:
                     - webhook_url_file: /etc/alertmanager/secrets/pfsense-discord/webhook-url
                       send_resolved: true
+          kubeEtcd:
+            endpoints:
+              - 172.31.1.50
+              - 172.31.1.51
+              - 172.31.1.52
+            service:
+              port: 12381
+              targetPort: 12381
+            serviceMonitor:
+              scheme: https
+              tlsConfig:
+                serverName: etcd-metrics.internal
+                insecureSkipVerify: false
+                ca:
+                  secret:
+                    name: etcd-metrics-client-tls
+                    key: ca.crt
+                cert:
+                  secret:
+                    name: etcd-metrics-client-tls
+                    key: tls.crt
+                keySecret:
+                  name: etcd-metrics-client-tls
+                  key: tls.key
           prometheus:
             prometheusSpec:
               additionalScrapeConfigs:
@@ -57,3 +81,13 @@ patches:
                       labels:
                         firewall: cruzwall
 
+  # A merge patch drops null; Helm needs an explicit null to disable bearer auth for etcd.
+  - target:
+      group: helm.toolkit.fluxcd.io
+      version: v2
+      kind: HelmRelease
+      name: prometheus-stack
+    patch: |-
+      - op: add
+        path: /spec/values/kubeEtcd/serviceMonitor/authorization
+        value: null

@@ -107,3 +107,7 @@ Before merging, render both production Kustomizations with Kustomize and validat
 the rendered Helm values, alert rules with promtool, and Alertmanager config with
 amtool using versions matching the stack. Local static checks do not replace
 these or the live delivery test.
+
+## Other production monitoring
+
+[etcd metrics: prerequisites, rollout and rollback](etcd-metrics/README.md)

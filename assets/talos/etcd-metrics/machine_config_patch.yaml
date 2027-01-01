@@ -1,0 +1,5 @@
+# Operator-applied Talos patch; not a Kubernetes resource. Control-plane nodes only.
+cluster:
+  etcd:
+    extraArgs:
+      listen-metrics-urls: http://127.0.0.1:2381
