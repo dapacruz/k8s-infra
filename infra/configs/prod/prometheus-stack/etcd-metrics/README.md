@@ -29,8 +29,9 @@ listeners unchanged. Do not allow inbound 12381 from the Internet.
    never restarts it on a configuration change, so until the reboot the patch is
    stored but port 2381 stays closed. Plan a maintenance window:
 
-   - Most Longhorn volumes have one replica, so apps whose data is on the node are
-     down until it returns. Check that recent Longhorn backups succeeded.
+   - Check live replica counts in the Longhorn UI; they can differ from Git. Apps
+     whose only replica is on the node are down until it returns. Check that recent
+     Longhorn backups succeeded.
    - Vault has no auto-unseal configured. Have the unseal keys ready and unseal it
      after its pod restarts.
 
@@ -50,10 +51,19 @@ listeners unchanged. Do not allow inbound 12381 from the Internet.
    ```
 
    `--drain` cordons the node, evicts its pods, reboots, waits, then uncordons. If
-   the drain fails, the node is **not** rebooted and may stay cordoned. Longhorn
-   can block a drain when the node holds a volume's last replica. In that case
-   check what is left on the node, stop any workload that is still writing to its
-   volumes, run `talosctl -n "$NODE" reboot --wait`, then `kubectl uncordon` it.
+   the drain fails or is interrupted, the node is **not** rebooted and stays
+   cordoned.
+
+   Longhorn blocks the drain while the node holds a volume's last replica, even if
+   the volume is detached. Evicted apps may already be using that replica from
+   another node, so don't reboot under them. Instead:
+
+   1. `flux suspend kustomization apps`, then scale the affected apps to 0.
+   2. In the Longhorn UI, confirm their volumes are Detached and that no other
+      attached volume has its only replica on this node.
+   3. `talosctl -n "$NODE" reboot --wait` (no `--drain`), then check etcd.
+   4. `kubectl uncordon` the node, scale the apps back and
+      `flux resume kustomization apps`.
 
    Before touching the next node, all of these must hold:
 
@@ -65,7 +75,9 @@ listeners unchanged. Do not allow inbound 12381 from the Internet.
    ```
 
    All members report the same leader, no errors and caught-up applied indexes;
-   Longhorn volumes are healthy; Vault is unsealed. Stop on any loss of health.
+   Vault is unsealed; every attached Longhorn volume is Healthy again. Volumes stay
+   Degraded until they rebuild, and their only good copy may be on the next node, so
+   wait for the rebuilds. Stop on any loss of health.
 
 ## What GitOps installs
 
