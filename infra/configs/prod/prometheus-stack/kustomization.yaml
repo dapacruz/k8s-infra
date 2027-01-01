@@ -5,6 +5,7 @@ resources:
   - ../../base/prometheus-stack
   - discord-secret.yaml
   - pfsense-rules.yaml
+  - etcd-metrics
 
 configMapGenerator:
   - name: pfsense-dashboard
