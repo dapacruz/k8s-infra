@@ -11,7 +11,9 @@ listeners unchanged. Do not allow inbound 12381 from the Internet.
 
 ## Before merge: operator workstation, one control-plane member at a time
 
-1. Confirm a recent recoverable etcd backup and all three voting members healthy.
+1. Confirm all three voting members are healthy and take a fresh etcd backup from
+   one node: `talosctl -n 172.31.1.50 etcd snapshot ./etcd-pre-metrics.db`. It holds
+   cluster Secrets: keep it somewhere safe, outside Git.
    Keep the authoritative Talos machine configs in their normal secure location,
    outside Git. Record the prior value (or absence) of `listen-metrics-urls`.
 2. Inspect listeners: `talosctl -n 172.31.1.50,172.31.1.51,172.31.1.52 netstat -ltp`.
@@ -21,25 +23,49 @@ listeners unchanged. Do not allow inbound 12381 from the Internet.
    loopback HTTP configuration is already present, skip patching that node.
 3. For a missing listener, add `assets/talos/etcd-metrics/machine_config_patch.yaml`
    to the source of truth for control-plane machine configs. It is **not applied
-   by Flux**. Use the matching talosctl for your cluster. Start on a follower;
-   replace NODE below with **one** IP. Review the dry-run locally (machine-config
-   output can be sensitive). Don't patch all three in a loop.
+   by Flux**. Use the matching talosctl for your cluster.
+
+   **Each node needs a reboot.** etcd reads its arguments only at start and Talos
+   never restarts it on a configuration change, so until the reboot the patch is
+   stored but port 2381 stays closed. Plan a maintenance window:
+
+   - Most Longhorn volumes have one replica, so apps whose data is on the node are
+     down until it returns. Check that recent Longhorn backups succeeded.
+   - Vault has no auto-unseal configured. Have the unseal keys ready and unseal it
+     after its pod restarts.
+
+   Do one node at a time, followers first and the etcd leader last. Replace NODE
+   with **one** IP. Review the dry-run locally (machine-config output can be
+   sensitive). Don't loop over the nodes.
 
    ```sh
    NODE=172.31.1.51
    PATCH=assets/talos/etcd-metrics/machine_config_patch.yaml
-   talosctl -n "$NODE" patch machineconfig --patch-file "$PATCH" --mode=no-reboot --dry-run
-   # After reviewing, during a maintenance window:
-   talosctl -n "$NODE" patch machineconfig --patch-file "$PATCH" --mode=no-reboot
-   talosctl -n "$NODE" netstat -ltp
-   talosctl -n 172.31.1.50,172.31.1.51,172.31.1.52 etcd status
+   talosctl -n "$NODE" patch machineconfig --patch-file "$PATCH" --dry-run
+   # After reviewing, during the maintenance window:
+   talosctl -n "$NODE" patch machineconfig --patch-file "$PATCH"
+   # Only if NODE is the current leader:
+   talosctl -n "$NODE" etcd forfeit-leadership
+   talosctl -n "$NODE" reboot --drain
    ```
 
-   The change can restart the local etcd service even without a node reboot. If
-   Talos rejects no-reboot mode, stop and plan maintenance, don't force it.
-   Verify the listener and that all members report one leader, no errors and
-   caught-up applied indexes before touching the next member. Stop on loss of
-   health; handle the leader last based on current status.
+   `--drain` cordons the node, evicts its pods, reboots, waits, then uncordons. If
+   the drain fails, the node is **not** rebooted and may stay cordoned. Longhorn
+   can block a drain when the node holds a volume's last replica. In that case
+   check what is left on the node, stop any workload that is still writing to its
+   volumes, run `talosctl -n "$NODE" reboot --wait`, then `kubectl uncordon` it.
+
+   Before touching the next node, all of these must hold:
+
+   ```sh
+   talosctl -n "$NODE" netstat -ltp   # etcd on 127.0.0.1:2381
+   talosctl -n 172.31.1.50,172.31.1.51,172.31.1.52 etcd status
+   kubectl get nodes                  # all Ready, none SchedulingDisabled
+   kubectl get pods -A --field-selector=status.phase!=Running,status.phase!=Succeeded
+   ```
+
+   All members report the same leader, no errors and caught-up applied indexes;
+   Longhorn volumes are healthy; Vault is unsealed. Stop on any loss of health.
 
 ## What GitOps installs
 
@@ -54,7 +80,9 @@ listeners unchanged. Do not allow inbound 12381 from the Internet.
   when control-plane IPs change. During reconciliation etcd targets can be
   missing until cert-manager issues the certificates. No new Secret volume is
   added to the Prometheus StatefulSet. Reloader rolls the proxy on server-cert
-  renewal. Plan CA replacement separately with an overlap of trust.
+  renewal. It also restarts Prometheus (a short scrape gap) at first rollout and
+  on each client-cert renewal, about every 60 days, because the operator copies
+  the client certificate into a Secret that Prometheus mounts. Plan CA replacement separately with an overlap of trust.
 
 ## After merge: prove the metrics are live
 
@@ -100,6 +128,6 @@ empty etcd pool is expected. Generated cert-manager Secrets may outlive their
 Certificates depending on controller settings; handle retirement under normal
 PKI procedures, without displaying key material. If the loopback listener was
 added for this integration, restore the previous Talos configuration explicitly
-(one member at a time with the same health gates). Omitting a key from a merge
+(one member at a time, with the same reboots and health gates). Omitting a key from a merge
 patch may retain it: remove the added argument from the effective config if it
 was originally absent. Never remove a pre-existing listener as part of rollback.
