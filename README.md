@@ -266,6 +266,18 @@ git push
 # Flux will automatically apply the revert
 ```
 
+**Restore Longhorn volumes after a rebuild**:
+
+Kubernetes attaches these volumes by name and never creates them, so each one must
+exist in Longhorn before its app can start. `numberOfReplicas` in the
+PersistentVolume manifests has no effect here.
+
+1. In the Longhorn UI, restore each volume from its backup under its original name
+   (the `volumeHandle` in Git). The replica count starts at 2, set by
+   `defaultReplicaCount` in `infra/controllers/prod/longhorn`.
+2. `sabnzbd-data` (200Gi, ReadWriteMany) has no backup. Create it empty under that
+   name.
+
 ## 📖 Documentation
 
 For comprehensive documentation covering:

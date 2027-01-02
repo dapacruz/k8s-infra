@@ -4,3 +4,21 @@ namespace: longhorn-system
 resources:
   - ../../base/longhorn
 
+# Starting replica count when a volume is restored or created in the Longhorn UI.
+# Existing volumes keep their own count.
+patches:
+  - target:
+      group: helm.toolkit.fluxcd.io
+      version: v2
+      kind: HelmRelease
+      name: longhorn
+    patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: longhorn
+        namespace: longhorn-system
+      spec:
+        values:
+          defaultSettings:
+            defaultReplicaCount: 2
