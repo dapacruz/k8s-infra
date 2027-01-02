@@ -48,6 +48,9 @@ kube-state-metrics:
       relabelings: []
   selfMonitor:
     enabled: false
+# Cilium replaces kube-proxy, so there is nothing to scrape.
+kubeProxy:
+  enabled: false
 prometheusOperator:
   admissionWebhooks:
     deployment:
