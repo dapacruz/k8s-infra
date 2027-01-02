@@ -34,38 +34,3 @@ spec:
   resources:
     requests:
       storage: "30Gi"
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: plex-transcode
-spec:
-  storageClassName: plex-data
-  persistentVolumeReclaimPolicy: Retain
-  csi:
-    driver: driver.longhorn.io
-    fsType: ext4
-    volumeHandle: plex-transcode
-    volumeAttributes:
-      dataLocality: best-effort
-      numberOfReplicas: "1"
-      staleReplicaTimeout: "30"
-  accessModes:
-    - ReadWriteOnce
-  capacity:
-    storage: "75Gi"
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: plex-transcode-claim
-spec:
-  storageClassName: plex-data
-  volumeName: plex-transcode
-  volumeMode: Filesystem
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: "75Gi"
-

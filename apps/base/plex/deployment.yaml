@@ -118,9 +118,10 @@ spec:
       - name: config
         persistentVolumeClaim:
           claimName: plex-config-claim
+      # Temporary transcoder files only (Plex setting TranscoderTempDirectory).
       - name: transcode
-        persistentVolumeClaim:
-          claimName: plex-transcode-claim
+        emptyDir:
+          sizeLimit: 75Gi
       - hostPath:
           path: /dev/dri
           type: ""
